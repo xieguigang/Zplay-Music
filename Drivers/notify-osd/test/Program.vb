@@ -49,7 +49,11 @@ Next"
         valueAdjust.PercentageValue = 50
 
 
-        Call Console.ReadLine()
+        If Environment.GetEnvironmentVariable("NOTIFY_OSD_TEST_WAIT") = "1" Then
+            Call Console.ReadLine()
+        Else
+            Call Threading.Thread.Sleep(1000)
+        End If
 
     End Sub
 
