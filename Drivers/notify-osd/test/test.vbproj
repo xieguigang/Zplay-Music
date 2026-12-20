@@ -9,6 +9,7 @@
     <FileAlignment>512</FileAlignment>
     <MyType>Console</MyType>
     <UseWindowsForms>True</UseWindowsForms>
+    <Platforms>AnyCPU;x64</Platforms>
   </PropertyGroup>
 
   <ItemGroup>
