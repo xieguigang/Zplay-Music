@@ -1,4 +1,5 @@
-﻿Imports System.Text.Encoding
+﻿Imports System.ComponentModel
+Imports System.Text.Encoding
 Imports Microsoft.VisualBasic.CommandLine
 Imports Microsoft.VisualBasic.CommandLine.Reflection
 Imports Microsoft.VisualBasic.Parallel.MMFProtocol
@@ -25,15 +26,16 @@ Module DaemonProcess
         Call _osdNotifier.SendMessage(msg)
     End Sub
 
-    <ExportAPI("-Stop", Info:="Stops this notify-osd services instance")>
+    <ExportAPI("-Stop")>
+    <Description("Stops this notify-osd services instance")>
     Public Function ExitThread() As Integer
         _continuesThread = False
         Return 0
     End Function
 
-    <ExportAPI("-SendMessage",
-               Info:="Displays a user message.",
-               Usage:="-SendMessage -title <title> -message <message> -icon <icon_url>")>
+    <ExportAPI("-SendMessage")>
+    <Description("Displays a user message.")>
+    <Usage("-SendMessage -title <title> -message <message> -icon <icon_url>")>
     Public Function SendMessage(args As CommandLine) As Integer
         If args Is Nothing Then
             Return -1
