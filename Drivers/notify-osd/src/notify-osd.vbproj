@@ -8,10 +8,13 @@
     <AssemblyName>notify_osd</AssemblyName>
     <FileAlignment>512</FileAlignment>
     <MyType>WindowsFormsWithCustomSubMain</MyType>
-    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
-    <TargetFrameworkProfile />
+    <NoWarn>$(NoWarn);WFO1000</NoWarn>
     <UseWindowsForms>True</UseWindowsForms>
     <UseWPF>True</UseWPF>
   </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\GCModeller\src\runtime\sciBASIC#\Microsoft.VisualBasic.Core\src\Core.vbproj" />
+  </ItemGroup>
  
 </Project>

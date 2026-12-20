@@ -1,4 +1,7 @@
-﻿Friend Class FormOsdValueAdjuster
+﻿Imports System.Drawing
+Imports System.Windows.Forms
+
+Friend Class FormOsdValueAdjuster
 
     Dim Up As AdjustInvoke, Down As AdjustInvoke, ValueChanged As AdjustInvoke
 
