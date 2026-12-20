@@ -10,11 +10,22 @@
     <MyType>WindowsFormsWithCustomSubMain</MyType>
     <NoWarn>$(NoWarn);WFO1000</NoWarn>
     <UseWindowsForms>True</UseWindowsForms>
-    <UseWPF>True</UseWPF>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\GCModeller\src\runtime\sciBASIC#\Microsoft.VisualBasic.Core\src\Core.vbproj" />
   </ItemGroup>
- 
+
+  <!-- Legacy copy superseded by BubblesDisplay\FormOsdNotify; SDK-style projects include both by default. -->
+  <ItemGroup>
+    <Compile Remove="FormOsdNotify.vb" />
+    <Compile Remove="FormOsdNotify.Designer.vb" />
+    <EmbeddedResource Remove="FormOsdNotify.resx" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Import Include="System.Drawing" />
+    <Import Include="System.Windows.Forms" />
+  </ItemGroup>
+
 </Project>
