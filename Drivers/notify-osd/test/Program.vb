@@ -3,11 +3,14 @@
 Public Module Program
 
     Sub Main()
+        Call Console.WriteLine("[TEST] start")
         Call Threading.Thread.Sleep(2 * 1000)
         Call New NotifyOsd.Framework.Balloon.OsdNotifier().SendMessage("test ok!", "test ok!", "", Nothing)
+        Call Console.WriteLine("[TEST] notifier sent")
 
         Dim gg As Byte(,) = New Byte(500, 500) {}
         Dim iii = TestPointer(100, 100, gg)
+        Call Console.WriteLine("[TEST] testpointer done")
 
 
         Dim msg As New NotifyOsd.Message With {
@@ -23,8 +26,10 @@ For i As Integer = 1 To 100
     Call Threading.Thread.Sleep(300)
 Next"
         }
+        Call Console.WriteLine("[TEST] progressbar created")
         Using proBar = New NotifyOsd.Framework.Balloon.ProgressBar(msg, New Point)
             Call proBar.Show()
+            Call Console.WriteLine("[TEST] progressbar shown")
 
             proBar.ProgressBar.AnimationSpeed = 995
 
@@ -32,8 +37,10 @@ Next"
                 proBar.PercentageValue = i
                 Call Threading.Thread.Sleep(30)
             Next
+            Call Console.WriteLine("[TEST] progressbar loop done")
 
         End Using
+        Call Console.WriteLine("[TEST] progressbar done")
 
         msg = New NotifyOsd.Message With {
             .Title = "调节测试(在气泡上滚动鼠标滚轮)",
@@ -47,7 +54,7 @@ Next"
         Dim valueAdjust As New NotifyOsd.Framework.Balloon.ValueAdjuster(msg, AddressOf adjustInvoke)
         valueAdjust.Show()
         valueAdjust.PercentageValue = 50
-
+        Call Console.WriteLine("[TEST] valueadjuster started")
 
         If Environment.GetEnvironmentVariable("NOTIFY_OSD_TEST_WAIT") = "1" Then
             Call Console.ReadLine()

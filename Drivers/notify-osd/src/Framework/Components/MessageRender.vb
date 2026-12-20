@@ -53,14 +53,19 @@ Module MessageRender
         End Try
     End Function
 
-    ReadOnly _textMeasures As Graphics = Graphics.FromImage(My.Resources.UBUNTU)
     ReadOnly _minSize As New Size(352, 73)
 
     Private Function __drawInner(msg As Message, params As RenderParameters) As Image
         Dim title As String = If(String.IsNullOrEmpty(msg.Title), Now.ToString, msg.Title.Replace("\n", vbCrLf)),
             message As String = If(String.IsNullOrEmpty(msg.Message), "", msg.Message.Replace("\n", vbCrLf))
-        Dim titleSize As SizeF = _textMeasures.MeasureString(title, params.TitleFont)
-        Dim msgSize As SizeF = _textMeasures.MeasureString(message, params.MessageFont)
+        Dim titleSize As SizeF, msgSize As SizeF
+
+        Using measureSurface As New Bitmap(1, 1)
+            Using measure As Graphics = Graphics.FromImage(measureSurface)
+                titleSize = measure.MeasureString(title, params.TitleFont)
+                msgSize = measure.MeasureString(message, params.MessageFont)
+            End Using
+        End Using
         Dim margins As New Size(15, 5)
         Dim grSize As New Point With {
             .X = Math.Max(titleSize.Width, msgSize.Width) + params.IconSize + margins.Width * 3,

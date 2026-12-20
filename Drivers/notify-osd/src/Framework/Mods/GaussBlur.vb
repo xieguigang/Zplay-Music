@@ -38,15 +38,20 @@ Public Module GaussBlur
     ''' 对任意 System.Drawing.Image 进行模糊处理。
     ''' </summary>
     Public Function GaussBlur(imgValue As Image) As Bitmap
+        If imgValue Is Nothing Then Return Nothing
+
         Return GaussBlur(DirectCast(imgValue.Clone, Bitmap))
     End Function
 
     ''' <summary>
     ''' 对一幅图片进行快速模糊处理，函数由 [小鱼儿] 提供。
     ''' .NET 10 下不再使用 Pointer(Of T) 直接索引非托管内存，
-    ''' 改为托管像素缓冲，避免 39999 invalid memory region 异常。
+    ''' 改用 LockBits + 托管字节缓冲，既避免 39999 invalid memory region，
+    ''' 也避免 GetPixel/SetPixel 造成动画线程阻塞。
     ''' </summary>
     Public Function GaussBlur(imgValue As Bitmap) As Bitmap
+        If imgValue Is Nothing Then Return Nothing
+
         Dim w As Integer = imgValue.Width
         Dim h As Integer = imgValue.Height
         Dim source As New Bitmap(w, h, PixelFormat.Format32bppArgb)
@@ -56,35 +61,59 @@ Public Module GaussBlur
         End Using
 
         Dim result As New Bitmap(w, h, PixelFormat.Format32bppArgb)
+        Dim srcData As BitmapData = source.LockBits(New Rectangle(0, 0, w, h),
+                                                    ImageLockMode.ReadOnly,
+                                                    PixelFormat.Format32bppArgb)
+        Dim dstData As BitmapData = result.LockBits(New Rectangle(0, 0, w, h),
+                                                    ImageLockMode.WriteOnly,
+                                                    PixelFormat.Format32bppArgb)
+        Dim src(srcData.Stride * h - 1) As Byte
+        Dim dst(dstData.Stride * h - 1) As Byte
 
-        For y As Integer = 0 To h - 1
-            For x As Integer = 0 To w - 1
-                Dim r As Integer = 0, g As Integer = 0, b As Integer = 0, a As Integer = 0
-                Dim count As Integer = 0
+        Try
+            Call Marshal.Copy(srcData.Scan0, src, 0, src.Length)
 
-                For dy As Integer = -1 To 1
-                    Dim ny As Integer = y + dy
+            For y As Integer = 0 To h - 1
+                For x As Integer = 0 To w - 1
+                    Dim b As Integer = 0, g As Integer = 0, r As Integer = 0, a As Integer = 0
+                    Dim count As Integer = 0
 
-                    If ny < 0 OrElse ny >= h Then Continue For
+                    For dy As Integer = -1 To 1
+                        Dim ny As Integer = y + dy
 
-                    For dx As Integer = -1 To 1
-                        Dim nx As Integer = x + dx
+                        If ny < 0 OrElse ny >= h Then Continue For
 
-                        If nx < 0 OrElse nx >= w Then Continue For
+                        Dim row As Integer = ny * srcData.Stride
 
-                        Dim pixel As Color = source.GetPixel(nx, ny)
+                        For dx As Integer = -1 To 1
+                            Dim nx As Integer = x + dx
 
-                        r += pixel.R
-                        g += pixel.G
-                        b += pixel.B
-                        a += pixel.A
-                        count += 1
+                            If nx < 0 OrElse nx >= w Then Continue For
+
+                            Dim offset As Integer = row + nx * 4
+
+                            b += src(offset)
+                            g += src(offset + 1)
+                            r += src(offset + 2)
+                            a += src(offset + 3)
+                            count += 1
+                        Next
                     Next
-                Next
 
-                Call result.SetPixel(x, y, Color.FromArgb(a \ count, r \ count, g \ count, b \ count))
+                    Dim target As Integer = y * dstData.Stride + x * 4
+
+                    dst(target) = CByte(b \ count)
+                    dst(target + 1) = CByte(g \ count)
+                    dst(target + 2) = CByte(r \ count)
+                    dst(target + 3) = CByte(a \ count)
+                Next
             Next
-        Next
+
+            Call Marshal.Copy(dst, 0, dstData.Scan0, dst.Length)
+        Finally
+            Call source.UnlockBits(srcData)
+            Call result.UnlockBits(dstData)
+        End Try
 
         Return result
     End Function
