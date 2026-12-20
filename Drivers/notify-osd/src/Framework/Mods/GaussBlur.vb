@@ -1,4 +1,5 @@
-﻿Imports System.Runtime.InteropServices.Marshal
+﻿Imports System.Drawing
+Imports System.Runtime.InteropServices.Marshal
 Imports System.Drawing.Imaging
 Imports Microsoft.VisualBasic.Emit.Marshal
 
@@ -37,6 +38,10 @@ Public Module GaussBlur
     ''' <param name="imgValue">待处理的图像数据</param>
     ''' <returns>经过模糊处理之后的图像</returns>
     ''' <remarks></remarks>
+    Public Function GaussBlur(imgValue As Image) As Bitmap
+        Return GaussBlur(DirectCast(imgValue.Clone, Bitmap))
+    End Function
+
     Public Function GaussBlur(imgValue As Bitmap) As Bitmap
         Dim iRow As Integer
         Dim iCol As Integer

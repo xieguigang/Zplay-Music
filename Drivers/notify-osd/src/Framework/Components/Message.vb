@@ -1,4 +1,4 @@
-﻿Imports Microsoft.VisualBasic.Imaging
+﻿Imports System.Drawing
 
 ''' <summary>
 ''' The message data will displayed on the osd bubble.
@@ -38,7 +38,7 @@
                 Return My.Resources.UBUNTU
             Else
                 Try
-                    Return LoadImage(_IconURL)
+                    Return Image.FromFile(_IconURL)
                 Catch ex As Exception
                     Call New Exception(IconURL, ex).PrintException
                     Return My.Resources.UBUNTU

@@ -1,4 +1,4 @@
-﻿Imports Microsoft.VisualBasic.Imaging
+﻿Imports System.Drawing
 Imports NotifyOsd
 Imports NotifyOsd.BubblesDisplay
 Imports NotifyOsd.Framework.Balloon
@@ -81,18 +81,23 @@ Friend Class FormOsdProgressIndicator : Implements System.IDisposable
         On Error GoTo [Exit]
 
         SyncLock Me._resNormal
-            resNormal = Me._resNormal.Clone
+            resNormal = DirectCast(Me._resNormal.Clone, Image)
         End SyncLock
 
         '只从普通状态的开始绘图，到最后一起模糊处理就可以了
-        Dim Gr = resNormal.Size.CreateGDIDevice(Me._ProcessingBar.BackColor)
+        Using canvas As New Bitmap(resNormal.Size.Width, resNormal.Size.Height)
+            Using g As Graphics = Graphics.FromImage(canvas)
+                g.Clear(Me._ProcessingBar.BackColor)
 
-        Me._resWidth = Gr.Width
+                Me._resWidth = canvas.Width
 
-        Call Gr.Graphics.DrawImage(resNormal, New Point)
-        Call Gr.Graphics.DrawImage(procBarRender, New Point(15, Height - procBarRender.Height - 18))
+                Call g.DrawImage(resNormal, New Point)
+                Call g.DrawImage(procBarRender, New Point(15, Height - procBarRender.Height - 18))
+            End Using
 
-        Me._ProcNormalRenderer = Gr.ImageResource
+            Me._ProcNormalRenderer = DirectCast(canvas.Clone, Image)
+        End Using
+
         Me._procBlurRenderer = InternalBlur(_ProcNormalRenderer)
         Me._procBlurRenderer = MessageRender.DrawFrame(Me._procBlurRenderer)
 

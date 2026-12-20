@@ -138,7 +138,7 @@ Friend Class FormOsdNotify
     Protected _unloadCount As Integer = 0, _startFadeOut As Boolean = False
 
     Private Sub Timer2_Tick(sender As Object, e As EventArgs) Handles _timerUnloadCount.Elapsed
-        Call debug.WriteLine(Me.Message.BubbleBehavior.ToString)
+        Call System.Diagnostics.Debug.WriteLine(Me.Message.BubbleBehavior.ToString())
 
         If Me.Message.BubbleBehavior = BubbleBehaviors.FreezUntileClick OrElse
             Me._msg.BubbleBehavior = BubbleBehaviors.ProgressIndicator Then    '必须要走到100才可以，所以到100之后修改Message里面的这个属性为AutoClose即可

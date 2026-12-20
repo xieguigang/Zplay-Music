@@ -70,8 +70,16 @@ Namespace Framework.Balloon
             If Not disposedValue Then
                 If disposing Then
                     ' TODO: dispose managed state (managed objects).
+                    If _invokeThread IsNot Nothing Then
+                        Call Me._procBubble.Close()
+
+                        If _invokeThread.IsAlive AndAlso
+                            _invokeThread.ManagedThreadId <> Threading.Thread.CurrentThread.ManagedThreadId Then
+                            Call _invokeThread.Join(1000)
+                        End If
+                    End If
+
                     Call Me._procBubble.Dispose()
-                    Call Me._invokeThread.Abort()
                 End If
 
                 ' TODO: free unmanaged resources (unmanaged objects) and override Finalize() below.

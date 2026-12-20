@@ -40,7 +40,7 @@ Module DaemonProcess
         If args Is Nothing Then
             Return -1
         Else
-            Call $"New message ""{args.cli}""".__DEBUG_ECHO
+            Call System.Diagnostics.Debug.WriteLine($"New message ""{args.cli}""")
         End If
 
         Dim Osd_Message As Message =
@@ -68,7 +68,7 @@ Module DaemonProcess
 
         DaemonProcess._serviceSocket = New MMFSocket(ServiceId, AddressOf __display)
 
-        Call $"Notify-OSD services start!".__DEBUG_ECHO
+        Call System.Diagnostics.Debug.WriteLine("Notify-OSD services start!")
 
         Do While _continuesThread
             Call Threading.Thread.Sleep(100)

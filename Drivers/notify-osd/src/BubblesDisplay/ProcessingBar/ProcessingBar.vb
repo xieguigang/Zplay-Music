@@ -1,4 +1,4 @@
-﻿Imports Microsoft.VisualBasic.Imaging
+﻿Imports System.Drawing
 
 Namespace BubblesDisplay
 
@@ -65,17 +65,19 @@ Namespace BubblesDisplay
             Set(value As Image)
                 Me._render = value
 
-                Dim gr = New Size(8000, height:=value.Height).CreateGDIDevice()
+                Dim gr As New Bitmap(8000, value.Height)
 
-                Dim x As Integer = 1
+                Using g As Graphics = Graphics.FromImage(gr)
+                    Dim x As Integer = 1
 
-                Do While x < gr.Width
-                    Call gr.Graphics.DrawImage(value, x, 0, value.Width, value.Height)
-                    x += value.Width
-                Loop
+                    Do While x < gr.Width
+                        Call g.DrawImage(value, x, 0, value.Width, value.Height)
+                        x += value.Width
+                    Loop
+                End Using
 
-                Me._accomplish = gr.ImageResource
-                Me._renderHeight = Render.Height
+                Me._accomplish = gr
+                Me._renderHeight = value.Height
 
                 '   Call Me.accomplish.Save("./tes.png")
 
@@ -103,36 +105,42 @@ Namespace BubblesDisplay
         Dim _Animated As Integer
 
         Public Sub InvokeAnimation()
-            Dim Gr As Graphics2D
+            Dim canvas As Bitmap = Nothing
 
             SyncLock Me._render
-                Gr = New Size(Me._getWidth(), Me._render.Height).CreateGDIDevice(Me.BackColor)
+                canvas = New Bitmap(Me._getWidth(), Me._render.Height)
             End SyncLock
 
-            '绘制已经完成的部分
-            Dim Length As Integer = (Me.PercentageValue / 100) * Me._getWidth() + 1
+            Using canvas
+                Using g As Graphics = Graphics.FromImage(canvas)
+                    g.Clear(Me.BackColor)
 
-            _Animated += 1
+                    '绘制已经完成的部分
+                    Dim Length As Integer = (Me.PercentageValue / 100) * Me._getWidth() + 1
 
-            Dim accomplishRes As Image
-            SyncLock Me._accomplish
-                accomplishRes = Me._accomplish.Clone
-            End SyncLock
+                    _Animated += 1
 
-            If _Animated + Length >= accomplishRes.Width Then
-                _Animated = 1
-            End If
+                    Dim accomplishRes As Image
+                    SyncLock Me._accomplish
+                        accomplishRes = DirectCast(Me._accomplish.Clone, Image)
+                    End SyncLock
 
-            Dim res = Corping(accomplishRes, New Rectangle(New Point(_Animated + 1, 0), New Size(Length, Me.Height)))
-            Call Gr.Graphics.DrawImage(res, 0, 0, res.Width, res.Height)
+                    If _Animated + Length >= accomplishRes.Width Then
+                        _Animated = 1
+                    End If
 
-            Call Me._ProcAnimationInvokeUpdate(procRes:=Gr.ImageResource)
+                    Dim res = Corping(accomplishRes, New Rectangle(New Point(_Animated + 1, 0), New Size(Length, Me.Height)))
+                    Call g.DrawImage(res, 0, 0, res.Width, res.Height)
+                End Using
+
+                Call Me._ProcAnimationInvokeUpdate(procRes:=DirectCast(canvas.Clone, Image))
+            End Using
         End Sub
 
         Public Delegate Sub InvokeUpdateProcBar(procRes As Image)
 
         Public Shared Function Corping(source As Image, Rect As Rectangle) As Image
-            Dim bit As Bitmap = New Bitmap(Clone(source), source.Width, source.Height)
+            Dim bit As Bitmap = New Bitmap(DirectCast(source.Clone, Bitmap), source.Width, source.Height)
             Dim cropBitmap As Bitmap = New Bitmap(Rect.Width, Rect.Height)
             Dim g As Graphics = Graphics.FromImage(cropBitmap)
 
