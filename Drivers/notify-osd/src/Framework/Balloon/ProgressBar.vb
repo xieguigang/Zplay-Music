@@ -46,6 +46,7 @@ Namespace Framework.Balloon
         Public Sub Show()
             If _invokeThread Is Nothing Then
                 _invokeThread = RunTask(AddressOf Me._procBubble.ShowDialog)
+                _invokeThread.IsBackground = True
             End If
         End Sub
 

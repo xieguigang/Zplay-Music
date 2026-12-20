@@ -88,7 +88,8 @@ Namespace BubblesDisplay
 
         Public Sub StartRollAnimation()
             _animation = True
-            Call New Threading.Thread(AddressOf __rollAnimationThread).Start()
+            Dim animation As New Threading.Thread(AddressOf __rollAnimationThread) With {.IsBackground = True}
+            Call animation.Start()
         End Sub
 
         Public Sub StopRollAnimation()

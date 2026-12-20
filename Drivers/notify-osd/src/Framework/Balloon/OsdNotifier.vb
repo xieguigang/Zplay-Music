@@ -8,9 +8,12 @@ Namespace Framework.Balloon
     Public Class OsdNotifier : Implements System.IDisposable
 
         Dim _messageQueueList As Queue(Of Message) = New Queue(Of Message)
+        Dim _serviceThread As Threading.Thread
+        Dim _activeForm As FormOsdNotify
 
         Sub New()
-            Call RunTask(AddressOf __sendMessageThread)
+            _serviceThread = RunTask(AddressOf __sendMessageThread)
+            _serviceThread.IsBackground = True
         End Sub
 
         Private Sub __sendMessageThread()
@@ -31,10 +34,17 @@ Namespace Framework.Balloon
                 .ActionCallback = msg.CallbackHandle
             }
             If msg.SoundURL.FileExists Then
-                Call RunTask(Sub() Call WinMM.PlaySound(msg.SoundURL))
+                Dim soundThread As Threading.Thread = RunTask(Sub() Call WinMM.PlaySound(msg.SoundURL))
+                soundThread.IsBackground = True
             End If
 
-            Call Notifier.ShowDialog()
+            _activeForm = Notifier
+
+            Try
+                Call Notifier.ShowDialog()
+            Finally
+                _activeForm = Nothing
+            End Try
         End Sub
 
         ''' <summary>
@@ -84,14 +94,21 @@ Namespace Framework.Balloon
         ' IDisposable
         Protected Overridable Sub Dispose(disposing As Boolean)
             If Not disposedValue Then
-                If disposing Then
-                    ' TODO: dispose managed state (managed objects).
-                End If
+                disposedValue = True
 
-                ' TODO: free unmanaged resources (unmanaged objects) and override Finalize() below.
-                ' TODO: set large fields to null.
+                If disposing Then
+                    Dim active As FormOsdNotify = _activeForm
+
+                    If active IsNot Nothing Then
+                        Call active.Close()
+                    End If
+
+                    If _serviceThread IsNot Nothing AndAlso _serviceThread.IsAlive AndAlso
+                        _serviceThread.ManagedThreadId <> Threading.Thread.CurrentThread.ManagedThreadId Then
+                        Call _serviceThread.Join(1000)
+                    End If
+                End If
             End If
-            disposedValue = True
         End Sub
 
         ' TODO: override Finalize() only if Dispose(disposing As Boolean) above has code to free unmanaged resources.
