@@ -1,6 +1,5 @@
-﻿Imports System.Drawing
+﻿Imports System.Drawing.Imaging
 Imports System.Runtime.InteropServices.Marshal
-Imports System.Drawing.Imaging
 Imports Microsoft.VisualBasic.Emit.Marshal
 
 Public Module GaussBlur

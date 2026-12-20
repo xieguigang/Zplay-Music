@@ -11,6 +11,7 @@
     <NoWarn>$(NoWarn);WFO1000</NoWarn>
     <UseWindowsForms>True</UseWindowsForms>
     <Platforms>AnyCPU;x64</Platforms>
+    <UseWPF>True</UseWPF>
   </PropertyGroup>
 
   <ItemGroup>
